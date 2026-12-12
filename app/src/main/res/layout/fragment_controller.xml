@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/controller_container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/pad_bg_dark"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    tools:context=".ControllerFragment">
+
+    <!-- ==================== BARRE SUPÉRIEURE MINIMALISTE ==================== -->
+    <ImageButton
+        android:id="@+id/btn_back"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_pill_btn"
+        android:src="@drawable/ic_arrow_back"
+        android:contentDescription="Retour au menu"
+        app:tint="@color/pad_text_secondary"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Bouton rapide pour changer de thème / skin -->
+    <ImageButton
+        android:id="@+id/btn_change_skin"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginStart="10dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_pill_btn"
+        android:src="@drawable/ic_palette"
+        android:contentDescription="@string/btn_skins_description"
+        app:tint="@color/pad_accent_yellow"
+        app:layout_constraintStart_toEndOf="@+id/btn_back"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Bouton rapide pour repositionner les contrôles -->
+    <ImageButton
+        android:id="@+id/btn_edit_layout"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginStart="10dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_pill_btn"
+        android:src="@drawable/ic_move_layout"
+        android:contentDescription="@string/btn_edit_layout_description"
+        app:tint="@color/pad_accent_cyan"
+        app:layout_constraintStart_toEndOf="@+id/btn_change_skin"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Badge de statut central -->
+    <LinearLayout
+        android:id="@+id/status_badge"
+        android:layout_width="wrap_content"
+        android:layout_height="32dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_pill_btn"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="14dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <View
+            android:id="@+id/status_indicator_dot"
+            android:layout_width="8dp"
+            android:layout_height="8dp"
+            android:background="@drawable/circle_shape"
+            android:backgroundTint="@color/pad_accent_cyan"
+            android:layout_marginEnd="8dp" />
+
+        <TextView
+            android:id="@+id/tv_controller_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/controller_status_waiting"
+            android:textColor="@color/pad_text_secondary"
+            android:textSize="11sp"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.08" />
+    </LinearLayout>
+
+    <!-- ==================== GÂCHETTES HAUTES (L1/L2 - R1/R2) ==================== -->
+    <!-- Gauche : L1 et L2 -->
+    <LinearLayout
+        android:id="@+id/left_triggers_group"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginStart="184dp"
+        android:layout_marginTop="14dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/button_l2"
+            android:layout_width="68dp"
+            android:layout_height="42dp"
+            android:text="L2"
+            android:textColor="@color/pad_text_primary"
+            android:textSize="13sp"
+            android:fontFamily="sans-serif-medium"
+            android:background="@drawable/bg_trigger_bumper"
+            android:layout_marginEnd="10dp" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/button_l1"
+            android:layout_width="68dp"
+            android:layout_height="42dp"
+            android:text="L1"
+            android:textColor="@color/pad_text_primary"
+            android:textSize="13sp"
+            android:fontFamily="sans-serif-medium"
+            android:background="@drawable/bg_trigger_bumper" />
+    </LinearLayout>
+
+    <!-- Droite : R1 et R2 -->
+    <LinearLayout
+        android:id="@+id/right_triggers_group"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginEnd="20dp"
+        android:layout_marginTop="14dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/button_r1"
+            android:layout_width="68dp"
+            android:layout_height="42dp"
+            android:text="R1"
+            android:textColor="@color/pad_text_primary"
+            android:textSize="13sp"
+            android:fontFamily="sans-serif-medium"
+            android:background="@drawable/bg_trigger_bumper"
+            android:layout_marginEnd="10dp" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/button_r2"
+            android:layout_width="68dp"
+            android:layout_height="42dp"
+            android:text="R2"
+            android:textColor="@color/pad_text_primary"
+            android:textSize="13sp"
+            android:fontFamily="sans-serif-medium"
+            android:background="@drawable/bg_trigger_bumper" />
+    </LinearLayout>
+
+    <!-- ==================== COMMUTATEUR STICK / D-PAD GAUCHE ==================== -->
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btn_toggle_left_mode"
+        android:layout_width="wrap_content"
+        android:layout_height="38dp"
+        android:layout_marginStart="28dp"
+        android:layout_marginBottom="6dp"
+        android:paddingHorizontal="14dp"
+        android:text="@string/controller_mode_stick"
+        android:textColor="@color/pad_accent_cyan"
+        android:textSize="11sp"
+        android:fontFamily="sans-serif-bold"
+        android:letterSpacing="0.06"
+        android:background="@drawable/bg_pill_btn"
+        app:layout_constraintBottom_toTopOf="@+id/left_controls_container"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <!-- CONTENEUR DES CONTRÔLES GAUCHE (STICK & D-PAD) -->
+    <FrameLayout
+        android:id="@+id/left_controls_container"
+        android:layout_width="220dp"
+        android:layout_height="220dp"
+        android:layout_marginStart="28dp"
+        android:layout_marginBottom="20dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <!-- Joystick Gauche -->
+        <com.majorware.neopad.JoystickView
+            android:id="@+id/joystick_left"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <!-- Croix Directionnelle D-Pad -->
+        <com.majorware.neopad.DPadView
+            android:id="@+id/dpad_left"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+    </FrameLayout>
+
+    <!-- ==================== BOUTONS D'ACTION (A, B, X, Y) ==================== -->
+    <com.majorware.neopad.SmartActionClusterLayout
+        android:id="@+id/abxy_container"
+        android:layout_width="222dp"
+        android:layout_height="222dp"
+        android:padding="16dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:layout_marginEnd="12dp"
+        android:layout_marginTop="32dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/right_triggers_group">
+
+        <!-- Bouton Y (Haut) -->
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/button_y"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_btn_y"
+            android:text="Y"
+            android:textColor="@color/pad_accent_yellow"
+            android:textSize="20sp"
+            android:fontFamily="sans-serif-bold"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <!-- Bouton X (Gauche) -->
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/button_x"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_btn_x"
+            android:text="X"
+            android:textColor="@color/pad_accent_blue"
+            android:textSize="20sp"
+            android:fontFamily="sans-serif-bold"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
+
+        <!-- Bouton B (Droite) -->
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/button_b"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_btn_b"
+            android:text="B"
+            android:textColor="@color/pad_accent_red"
+            android:textSize="20sp"
+            android:fontFamily="sans-serif-bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
+
+        <!-- Bouton A (Bas) -->
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/button_a"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_btn_a"
+            android:text="A"
+            android:textColor="@color/pad_accent_green"
+            android:textSize="20sp"
+            android:fontFamily="sans-serif-bold"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+    </com.majorware.neopad.SmartActionClusterLayout>
+
+    <!-- ==================== JOYSTICK DROIT ==================== -->
+    <com.majorware.neopad.JoystickView
+        android:id="@+id/joystick_right"
+        android:layout_width="200dp"
+        android:layout_height="200dp"
+        android:layout_marginEnd="190dp"
+        android:layout_marginBottom="16dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- ==================== COMMANDES CENTRALES (SELECT / START) ==================== -->
+    <LinearLayout
+        android:id="@+id/menu_buttons_container"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:elevation="10dp"
+        android:layout_marginBottom="30dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.37">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/button_select"
+            android:layout_width="82dp"
+            android:layout_height="42dp"
+            android:text="@string/btn_select"
+            android:textColor="@color/pad_text_secondary"
+            android:textSize="12sp"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.05"
+            android:background="@drawable/bg_pill_btn"
+            android:layout_marginEnd="14dp" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/button_start"
+            android:layout_width="82dp"
+            android:layout_height="42dp"
+            android:text="@string/btn_start"
+            android:textColor="@color/pad_text_secondary"
+            android:textSize="12sp"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.05"
+            android:background="@drawable/bg_pill_btn" />
+    </LinearLayout>
+
+    <!-- ==================== MODE ÉDITION DE DISPOSITION ==================== -->
+    <com.majorware.neopad.LayoutEditorOverlayView
+        android:id="@+id/layout_edit_overlay"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        android:elevation="20dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <LinearLayout
+        android:id="@+id/layout_edit_banner"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="8dp"
+        android:background="@drawable/bg_card_surface"
+        android:elevation="24dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/layout_edit_hint"
+            android:textColor="@color/pad_accent_cyan"
+            android:textSize="12sp"
+            android:fontFamily="sans-serif-bold"
+            android:layout_marginEnd="12dp" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btn_reset_layout"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="12dp"
+            android:text="@string/layout_edit_reset"
+            android:textColor="@color/pad_text_secondary"
+            android:textSize="11sp"
+            android:fontFamily="sans-serif-bold"
+            android:background="@drawable/bg_pill_btn"
+            android:layout_marginEnd="8dp" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btn_done_layout"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="14dp"
+            android:text="@string/layout_edit_done"
+            android:textColor="@color/pad_accent_green"
+            android:textSize="11sp"
+            android:fontFamily="sans-serif-bold"
+            android:background="@drawable/bg_pill_btn" />
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

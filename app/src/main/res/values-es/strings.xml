@@ -1,0 +1,181 @@
+<resources>
+    <!-- App Details -->
+    <string name="app_name">NeoPad</string>
+    <string name="app_tagline">MANDO INALÁMBRICO BLUETOOTH HID</string>
+    <string name="app_version_footer">NeoPad Edición Premium • Human Interface Device por Bluetooth</string>
+
+    <!-- Menu Screen -->
+    <string name="menu_status_bt_ready">Bluetooth Listo</string>
+    <string name="menu_status_bt_initializing">Inicializando HID…</string>
+    <string name="menu_status_bt_hid_unsupported">Bluetooth HID no compatible</string>
+    <string name="menu_status_bt_off">Bluetooth Inactivo</string>
+    <string name="menu_status_bt_connected">Conectado (%s)</string>
+    <string name="menu_status_wifi_ready">Wi-Fi Listo (%s)</string>
+    <string name="menu_footer_ready">Listo para jugar</string>
+    <string name="menu_footer_waiting_host">Esperando conexión de un dispositivo anfitrión</string>
+    <string name="menu_footer_hid_unsupported">Este dispositivo no admite el perfil mando Bluetooth HID (usa Wi-Fi UDP para PC)</string>
+    <string name="menu_footer_connected">Listo para jugar • Conectado a %s</string>
+    <string name="menu_footer_enable_bt">Activa el Bluetooth en la configuración</string>
+    <string name="menu_footer_wifi_active">Modo Wi-Fi UDP activo • Envío directo a %s</string>
+
+    <!-- Menu Cards -->
+    <string name="card_launch_title">Iniciar Mando</string>
+    <string name="card_launch_desc">Abrir mando táctil a pantalla completa con vibración háptica</string>
+    <string name="card_launch_action">INICIAR →</string>
+
+    <string name="card_devices_title">Dispositivos</string>
+    <string name="card_devices_desc">Gestionar dispositivos emparejados y permisos Bluetooth</string>
+    <string name="card_devices_action">CONFIGURAR →</string>
+
+    <string name="card_skins_title">Temas y Skins</string>
+    <string name="card_skins_desc">Tema activo: %1$s (%2$s). Personaliza diseño y botones.</string>
+    <string name="card_skins_action">TIENDA Y SKINS →</string>
+
+    <!-- Controller Screen -->
+    <string name="controller_status_connected">CONECTADO: %s</string>
+    <string name="controller_status_waiting">NEOPAD • ESPERANDO CONEXIÓN</string>
+    <string name="controller_status_wifi">NEOPAD WI-FI • CONECTADO (%s)</string>
+    <string name="controller_status_bt_off">BLUETOOTH INACTIVO</string>
+    <string name="controller_status_hid_unsupported">BLUETOOTH HID NO COMPATIBLE</string>
+    <string name="controller_mode_stick">MODO: STICK 🕹️</string>
+    <string name="controller_mode_dpad">MODO: D-PAD ➕</string>
+    <string name="btn_select">SELECT</string>
+    <string name="btn_start">START</string>
+    <string name="btn_back_description">Volver al menú</string>
+    <string name="btn_skins_description">Tienda de skins</string>
+    <string name="btn_edit_layout_description">Personalizar posición de botones</string>
+    <string name="layout_edit_hint">Arrastra los controles para moverlos</string>
+    <string name="layout_edit_reset">REINICIAR</string>
+    <string name="layout_edit_done">LISTO ✓</string>
+
+    <!-- Configuration Screen -->
+    <string name="config_title">CONFIGURACIÓN Y DISPOSITIVOS</string>
+    <string name="config_subtitle">EMPAREJAMIENTO BLUETOOTH Y AJUSTES AVANZADOS</string>
+    <string name="config_mode_title">MODO DE TRANSMISIÓN</string>
+    <string name="config_mode_bt">🔵 Bluetooth HID</string>
+    <string name="config_mode_wifi">🟢 Wi-Fi UDP (Fire OS)</string>
+
+    <!-- Wi-Fi Settings -->
+    <string name="config_wifi_btn_discover">🔍 DETECTAR MI PC AUTOMÁTICAMENTE</string>
+    <string name="config_wifi_manual_ip">O escribe la dirección IP de tu PC:</string>
+    <string name="config_wifi_btn_ping">PROBAR PING</string>
+    <string name="config_wifi_info">Puerto UDP: 8888 • Latencia de red esperada &lt; 2 ms</string>
+    <string name="config_wifi_discovering">Buscando tu PC en la red local Wi-Fi...</string>
+    <string name="config_wifi_found">✓ Conectado automáticamente a %1$s (%2$s)</string>
+    <string name="config_wifi_not_found">✗ No se encontró servidor. Asegúrate de que neopad_server esté activo en el PC.</string>
+    <string name="config_wifi_testing">Probando ping a %1$s:%2$d...</string>
+    <string name="config_wifi_ping_success">✓ ¡Servidor PC responde! Latencia: %d ms</string>
+    <string name="config_wifi_ping_fail">✗ Esperando receptor en PC (%s)</string>
+
+    <!-- Bluetooth Settings -->
+    <string name="config_bt_label">Bluetooth</string>
+    <string name="config_bt_btn_enable">Activar Bluetooth</string>
+    <string name="config_bt_btn_make_discoverable">Hacer visible para emparejar (300s)</string>
+    <string name="config_bt_btn_scan">🔍 Buscar dispositivos cercanos</string>
+    <string name="config_bt_btn_stop_scan">Detener búsqueda...</string>
+    <string name="config_bt_devices_header">DISPOSITIVOS DISPONIBLES</string>
+    <string name="config_device_count">%d dispositivo(s)</string>
+    <string name="config_bt_no_devices">No se encontraron dispositivos. Toca Buscar para escanear.</string>
+    <string name="config_bt_pairing_subtext">Toca \'Hacer visible\' para emparejar desde la PC</string>
+    <string name="config_bt_status_connected">Conectado al dispositivo anfitrión</string>
+    <string name="config_bt_status_ready">Activado y listo para emparejar</string>
+    <string name="config_bt_status_initializing">Inicializando perfil Bluetooth HID…</string>
+    <string name="config_bt_status_hid_unsupported">Perfil mando Bluetooth HID no compatible en este dispositivo (ej. Fire OS / Android &lt; 9). Usa Wi-Fi UDP para PC.</string>
+    <string name="config_bt_status_hid_reg_failed">Error al registrar el perfil Bluetooth HID</string>
+    <string name="config_bt_status_permission_needed">Permiso de Bluetooth requerido</string>
+    <string name="config_bt_status_off">Desactivado</string>
+
+    <!-- Controller Preferences -->
+    <string name="pref_section_controls">CONTROLES Y VIBRACIÓN</string>
+    <string name="pref_volume_triggers_title">Gatillos de volumen físico</string>
+    <string name="pref_volume_triggers_desc">Usar botones de volumen + / - como L1 / R1</string>
+    <string name="pref_haptics_title">Vibración háptica</string>
+    <string name="pref_haptics_desc">Vibrar el teléfono al presionar botones</string>
+    <string name="pref_sound_title">Sonido de clic táctil</string>
+    <string name="pref_sound_desc">Reproducir un clic mecánico sutil al presionar botones</string>
+    <string name="pref_stick_dpad_sync_title">Navegación de Stick en menús (D-Pad)</string>
+    <string name="pref_stick_dpad_sync_desc">Enviar también direcciones D-Pad con el stick izquierdo para menús (PES, etc.)</string>
+    <string name="pref_auto_sprint_title">Auto-Sprint en Stick Izquierdo ⚡</string>
+    <string name="pref_auto_sprint_desc">Mantener el stick izquierdo hacia afuera activa el sprint automáticamente (ideal PES / FIFA)</string>
+    <string name="pref_auto_sprint_button_label">Botón de sprint:</string>
+    <string name="pref_gyro_title">Apuntado por giroscopio</string>
+    <string name="pref_gyro_desc">Inclinar el móvil para apuntar o conducir</string>
+    <string name="pref_gyro_trigger_title">Giroscopio solo con gatillo L2</string>
+    <string name="pref_gyro_trigger_desc">Activar el giroscopio solo al mantener presionado L2</string>
+    <string name="pref_gyro_sens_title">Sensibilidad del giroscopio</string>
+
+    <!-- Skin Store -->
+    <string name="store_title">TIENDA DE SKINS</string>
+    <string name="store_subtitle">PERSONALIZA EL DISEÑO Y BOTONES DE TU MANDO</string>
+    <string name="store_vip_btn">⭐ PASE VIP TOTAL ($2.99)</string>
+    <string name="store_footer_tip">💡 Consejo: ¡También puedes desbloquear cualquier skin gratis por 24h viendo un video corto!</string>
+    <string name="store_btn_activate">USAR ESTE TEMA</string>
+    <string name="store_btn_active">TEMA ACTIVO ✓</string>
+    <string name="store_btn_buy">COMPRAR (%s)</string>
+    <string name="store_btn_video">🎬 VIDEO (24H)</string>
+    <string name="store_temp_expiry">⏱ Desbloqueado por otras %1$dh %2$dm</string>
+
+    <!-- Skin Names & Descriptions -->
+    <string name="skin_neo_cyber_name">Neo Cyber</string>
+    <string name="skin_neo_cyber_desc">Diseño cyberpunk neón de alta precisión</string>
+    <string name="skin_neo_cyber_badge">INCLUIDO</string>
+
+    <string name="skin_playstation_name">PlayStation 1994</string>
+    <string name="skin_playstation_desc">Carcasa gris clásica y símbolos legendarios</string>
+    <string name="skin_playstation_badge">ÍCONO RETRO</string>
+
+    <string name="skin_atomic_purple_name">Atomic Purple</string>
+    <string name="skin_atomic_purple_desc">Carcasa violeta translúcida noventera</string>
+    <string name="skin_atomic_purple_badge">VINTAGE</string>
+
+    <string name="skin_carbon_gold_name">Carbon Gold</string>
+    <string name="skin_carbon_gold_desc">Fibra de carbono negra mate con detalles dorados</string>
+    <string name="skin_carbon_gold_badge">VIP PRESTIGIO</string>
+
+    <!-- Dialogs & Messages -->
+    <string name="price_free">Gratis</string>
+    <string name="reward_dialog_title">⭐ ¡Recompensa Obtenida!</string>
+    <string name="reward_dialog_message">¡Gracias por ver el video! El tema \"%s\" está desbloqueado gratis por las próximas 24 horas.</string>
+    <string name="reward_dialog_btn">¡Genial, a jugar!</string>
+    <string name="vip_dialog_title">⭐ Pase NeoPad VIP Todo Incluido</string>
+    <string name="vip_dialog_message">El Pase VIP incluye:\n\n• Todos los temas actuales desbloqueados de por vida\n• Acceso gratuito a todos los futuros temas\n• Eliminación permanente de banners de anuncios\n• Soporte prioritario y funciones exclusivas\n\nPrecio único: $2.99</string>
+    <string name="vip_dialog_btn">Desbloquear Pase ($2.99)</string>
+    <string name="vip_welcome">👑 ¡Bienvenido a NeoPad VIP!</string>
+    <string name="dialog_cancel">Cancelar</string>
+    <string name="dialog_later">Más tarde</string>
+
+    <!-- Bluetooth Adapter Device Status -->
+    <string name="bt_device_default_name">Dispositivo Bluetooth</string>
+    <string name="bt_device_bonded">Emparejado</string>
+    <string name="bt_device_unbonded">Detectado (Tocar para emparejar)</string>
+
+    <!-- Toasts & Notifications -->
+    <string name="toast_permission_required">Permisos requeridos para detectar dispositivos</string>
+    <string name="toast_bt_unsupported">Bluetooth no compatible en este dispositivo</string>
+    <string name="toast_bt_pairing_tip">¡Inicia la búsqueda Bluetooth en tu PC o consola!</string>
+    <string name="toast_bt_scanning">Buscando dispositivos...</string>
+    <string name="toast_bt_scan_failed">No se pudo iniciar la búsqueda</string>
+    <string name="toast_wifi_pc_detected">¡PC detectado: %s!</string>
+    <string name="toast_bt_enable_first">Por favor activa Bluetooth primero</string>
+    <string name="toast_bt_connecting">Conexión HID a %s...</string>
+    <string name="toast_bt_pair_from_pc">Empareja \'NeoPad Gamepad\' desde los ajustes de tu PC</string>
+    <string name="toast_bt_connected">¡Conectado a %s!</string>
+    <string name="toast_bt_hid_unsupported">Bluetooth HID no es compatible en este dispositivo (ej. Fire OS / Android &lt; 9). Usa el modo Wi-Fi UDP para PC.</string>
+    <string name="toast_bt_hid_reg_failed">No se pudo registrar el perfil mando Bluetooth HID en este dispositivo.</string>
+    <string name="toast_bt_bond_failed">Falló el emparejamiento Bluetooth con %s.</string>
+    <string name="toast_bt_connect_rejected">Conexión HID rechazada por %s. Intenta emparejar desde el dispositivo anfitrión.</string>
+    <string name="toast_bt_connect_timeout">Sin respuesta HID de %s (tiempo agotado). Verifica que el anfitrión acepte mandos Bluetooth.</string>
+    <string name="toast_skin_applied">¡Tema \"%s\" aplicado con éxito!</string>
+    <string name="toast_skin_bought">🎉 ¡Compra confirmada! \"%s\" desbloqueado para siempre!</string>
+    <string name="toast_ad_opening">Abriendo video con recompensa AdMob...</string>
+
+    <!-- Configuration Status Badges -->
+    <string name="config_state_wifi">Wi-Fi UDP</string>
+    <string name="config_state_unsupported">Hardware no compatible</string>
+    <string name="config_state_hid_unsupported">HID no compatible</string>
+    <string name="config_state_initializing">Inicializando…</string>
+    <string name="config_state_unavailable">No disponible</string>
+    <string name="config_state_connected">Conectado</string>
+    <string name="config_state_operational">Operativo</string>
+    <string name="config_state_inactive">Inactivo</string>
+</resources>

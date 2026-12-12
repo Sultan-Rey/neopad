@@ -1,0 +1,15 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Base.Theme.NeoPad" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Customize your light theme here. -->
+        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <!-- Couleur de la status bar -->
+        <item name="android:statusBarColor">@color/surface_dark</item>
+        <!-- Pour une status bar transparente -->
+        <item name="android:windowTranslucentStatus">true</item>
+        <!-- Pour étendre le contenu sous la status bar -->
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+    </style>
+
+    <style name="Theme.NeoPad" parent="Base.Theme.NeoPad" />
+</resources>

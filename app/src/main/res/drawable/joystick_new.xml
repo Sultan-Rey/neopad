@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Fond avec effet de profondeur -->
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#40000000" />
+            <size
+                android:width="240dp"
+                android:height="240dp" />
+            <corners android:radius="120dp" />
+        </shape>
+    </item>
+    
+    <!-- Bordure extérieure -->
+    <item android:top="10dp" android:bottom="10dp" android:left="10dp" android:right="10dp">
+        <shape android:shape="oval">
+            <stroke
+                android:width="4dp"
+                android:color="#FF333333" />
+            <size
+                android:width="220dp"
+                android:height="220dp" />
+            <corners android:radius="110dp" />
+        </shape>
+    </item>
+    
+    <!-- Bordure intérieure -->
+    <item android:top="20dp" android:bottom="20dp" android:left="20dp" android:right="20dp">
+        <shape android:shape="oval">
+            <stroke
+                android:width="2dp"
+                android:color="#FF666666" />
+            <size
+                android:width="200dp"
+                android:height="200dp" />
+            <corners android:radius="100dp" />
+        </shape>
+    </item>
+</layer-list>
