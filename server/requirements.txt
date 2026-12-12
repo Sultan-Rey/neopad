@@ -1,0 +1,2 @@
+evdev; sys_platform == "linux"
+vgamepad; sys_platform == "win32"
