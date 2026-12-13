@@ -35,6 +35,9 @@
     <string name="controller_status_connected">CONNECTÉ : %s</string>
     <string name="controller_status_waiting">NEOPAD • EN ATTENTE DE CONNEXION</string>
     <string name="controller_status_wifi">NEOPAD WI-FI • CONNECTÉ (%s)</string>
+    <string name="controller_status_ble_advertising">NEOPAD BLE • PRÊT À APPAIRER</string>
+    <string name="controller_status_ble_connected">BLE CONNECTÉ : %s</string>
+    <string name="controller_status_ble_unsupported">BLE HID NON SUPPORTÉ</string>
     <string name="controller_status_bt_off">BLUETOOTH INACTIF</string>
     <string name="controller_status_hid_unsupported">BLUETOOTH HID NON SUPPORTÉ</string>
     <string name="controller_mode_stick">MODE: STICK 🕹️</string>
@@ -52,8 +55,19 @@
     <string name="config_title">CONFIGURATION &amp; APPAREILS</string>
     <string name="config_subtitle">APPAIRAGE BLUETOOTH &amp; PARAMÈTRES AVANCÉS</string>
     <string name="config_mode_title">MODE DE TRANSMISSION</string>
-    <string name="config_mode_bt">🔵 Bluetooth HID</string>
-    <string name="config_mode_wifi">🟢 Wi-Fi UDP (Fire OS)</string>
+    <string name="config_mode_bt">🔵 BT Classic</string>
+    <string name="config_mode_ble">⚡ BLE HID</string>
+    <string name="config_mode_wifi">🟢 Wi-Fi UDP</string>
+    <string name="config_ble_info">Mode BLE HOGP (Windows 10/11, macOS, Linux, Android TV, iPadOS). Ouvrez les paramètres Bluetooth de l\'appareil cible et appairez ce téléphone.</string>
+    <string name="config_ble_status_advertising">BLE HID actif — visible par les appareils hôtes</string>
+    <string name="config_ble_status_connected">BLE HID connecté à %s</string>
+    <string name="config_ble_status_unsupported">Publicité BLE non supportée sur cet appareil</string>
+    <string name="config_ble_status_off">Activez le Bluetooth pour démarrer BLE HID</string>
+    <string name="config_ble_status_stopped">BLE HID arrêté</string>
+    <string name="config_ble_btn_restart">RELANCER LA VISIBILITÉ BLE</string>
+    <string name="config_state_ble">BLE HID</string>
+    <string name="menu_status_ble_ready">BLE HID PRÊT</string>
+    <string name="menu_footer_ble_active">Mode BLE HID actif — appairez depuis l\'appareil hôte</string>
 
     <!-- Wi-Fi Settings -->
     <string name="config_wifi_btn_discover">🔍 DÉTECTER MON PC AUTOMATIQUEMENT</string>

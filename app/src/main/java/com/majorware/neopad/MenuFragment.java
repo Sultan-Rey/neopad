@@ -120,6 +120,29 @@ public class MenuFragment extends Fragment implements HIDService.ConnectionListe
             return;
         }
 
+        if (prefs.isBleMode()) {
+            BleHidService bleService = BleHidService.getInstance(requireContext());
+            if (bleService.isConnected()) {
+                BluetoothDevice host = bleService.getActiveHost();
+                String name = "HOST";
+                if (host != null && HIDService.hasBluetoothConnectPermission(requireContext()) && host.getName() != null) {
+                    name = host.getName();
+                }
+                binding.menuStatusText.setText(getString(R.string.menu_status_bt_connected, name));
+                binding.menuStatusDot.setBackgroundTintList(
+                        ColorStateList.valueOf(getResources().getColor(R.color.pad_accent_green, null))
+                );
+                binding.tvFooterStatus.setText(getString(R.string.menu_footer_connected, name));
+            } else {
+                binding.menuStatusText.setText(getString(R.string.menu_status_ble_ready));
+                binding.menuStatusDot.setBackgroundTintList(
+                        ColorStateList.valueOf(getResources().getColor(R.color.pad_accent_cyan, null))
+                );
+                binding.tvFooterStatus.setText(getString(R.string.menu_footer_ble_active));
+            }
+            return;
+        }
+
         boolean isBtEnabled = bluetoothAdapter != null && bluetoothAdapter.isEnabled();
         if (!isBtEnabled) {
             binding.menuStatusText.setText(getString(R.string.menu_status_bt_off));

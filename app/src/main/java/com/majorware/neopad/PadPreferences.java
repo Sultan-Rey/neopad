@@ -21,6 +21,7 @@ public class PadPreferences {
     private static final String PREF_PREFIX_EXPIRY_SKIN = "pref_skin_expiry_";
 
     public static final String MODE_BLUETOOTH = "bluetooth";
+    public static final String MODE_BLE = "ble";
     public static final String MODE_WIFI = "wifi";
     private static final String KEY_CONNECTION_MODE = "pref_connection_mode";
     private static final String KEY_WIFI_HOST = "pref_wifi_host";
@@ -163,6 +164,10 @@ public class PadPreferences {
 
     public boolean isWifiMode() {
         return MODE_WIFI.equals(getConnectionMode());
+    }
+
+    public boolean isBleMode() {
+        return MODE_BLE.equals(getConnectionMode());
     }
 
     public String getWifiHost() {

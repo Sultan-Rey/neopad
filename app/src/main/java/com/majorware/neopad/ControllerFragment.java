@@ -27,7 +27,7 @@ import androidx.fragment.app.FragmentManager;
 
 import com.majorware.neopad.databinding.FragmentControllerBinding;
 
-public class ControllerFragment extends Fragment implements HIDService.ConnectionListener, MainActivity.HardwareKeyHandler {
+public class ControllerFragment extends Fragment implements HIDService.ConnectionListener, BleHidService.BleConnectionListener, MainActivity.HardwareKeyHandler {
 
     private static final String TAG = "ControllerFragment";
 
@@ -51,6 +51,7 @@ public class ControllerFragment extends Fragment implements HIDService.Connectio
 
     private FragmentControllerBinding binding;
     private HIDService hidService;
+    private BleHidService bleHidService;
     private PadPreferences padPreferences;
     private GyroAimController gyroAimController;
     private HapticAudioFeedback feedbackEngine;
@@ -127,7 +128,7 @@ public class ControllerFragment extends Fragment implements HIDService.Connectio
         PadSkin activeSkin = SkinManager.getInstance().getActiveSkin(padPreferences);
         SkinManager.getInstance().applySkinToController(requireContext(), binding, activeSkin);
 
-        // 1. Obtention de l'instance Singleton du service HID ou Mode Wi-Fi
+        // 1. Obtention de l'instance Singleton du service HID, BLE HID ou Mode Wi-Fi
         if (padPreferences.isWifiMode()) {
             if (binding != null) {
                 binding.tvControllerStatus.setText(getString(R.string.controller_status_wifi, padPreferences.getWifiHost()));
@@ -135,6 +136,11 @@ public class ControllerFragment extends Fragment implements HIDService.Connectio
                         ColorStateList.valueOf(getResources().getColor(R.color.pad_accent_green, null))
                 );
             }
+        } else if (padPreferences.isBleMode()) {
+            bleHidService = BleHidService.getInstance(requireContext());
+            bleHidService.addListener(this);
+            bleHidService.start();
+            updateBleConnectionUI(bleHidService.getStatus(), bleHidService.getActiveHost());
         } else {
             try {
                 hidService = HIDService.getInstance(requireContext());
@@ -636,6 +642,19 @@ public class ControllerFragment extends Fragment implements HIDService.Connectio
             return;
         }
 
+        if (padPreferences != null && padPreferences.isBleMode()) {
+            if (bleHidService != null) {
+                bleHidService.sendReport(
+                        effectiveButtons,
+                        leftX,
+                        leftY,
+                        rightX,
+                        rightY
+                );
+            }
+            return;
+        }
+
         if (hidService == null || !hidService.isConnected()) return;
         try {
             hidService.sendReport(
@@ -684,6 +703,42 @@ public class ControllerFragment extends Fragment implements HIDService.Connectio
         }
     }
 
+    private void updateBleConnectionUI(BleHidService.BleStatus status, BluetoothDevice device) {
+        if (binding == null || !isAdded()) return;
+        if (status == BleHidService.BleStatus.CONNECTED && device != null) {
+            String name = "HOST";
+            if (HIDService.hasBluetoothConnectPermission(requireContext()) && device.getName() != null) {
+                name = device.getName().toUpperCase();
+            }
+            binding.tvControllerStatus.setText(getString(R.string.controller_status_ble_connected, name));
+            binding.statusIndicatorDot.setBackgroundTintList(
+                    ColorStateList.valueOf(getResources().getColor(R.color.pad_accent_green, null))
+            );
+        } else if (status == BleHidService.BleStatus.ADVERTISING || status == BleHidService.BleStatus.STARTING) {
+            binding.tvControllerStatus.setText(R.string.controller_status_ble_advertising);
+            binding.statusIndicatorDot.setBackgroundTintList(
+                    ColorStateList.valueOf(getResources().getColor(R.color.pad_accent_cyan, null))
+            );
+        } else if (status == BleHidService.BleStatus.UNSUPPORTED || status == BleHidService.BleStatus.ERROR) {
+            binding.tvControllerStatus.setText(R.string.controller_status_ble_unsupported);
+            binding.statusIndicatorDot.setBackgroundTintList(
+                    ColorStateList.valueOf(getResources().getColor(R.color.pad_accent_red, null))
+            );
+        } else {
+            binding.tvControllerStatus.setText(R.string.controller_status_bt_off);
+            binding.statusIndicatorDot.setBackgroundTintList(
+                    ColorStateList.valueOf(getResources().getColor(R.color.pad_accent_red, null))
+            );
+        }
+    }
+
+    @Override
+    public void onBleStatusChanged(BleHidService.BleStatus status, BluetoothDevice device) {
+        if (padPreferences != null && padPreferences.isBleMode()) {
+            updateBleConnectionUI(status, device);
+        }
+    }
+
     @Override
     public void onConnectionStateChanged(BluetoothDevice device, boolean connected) {
         updateConnectionUI(device, connected);
@@ -710,7 +765,14 @@ public class ControllerFragment extends Fragment implements HIDService.Connectio
         if (getActivity() instanceof MainActivity) {
             ((MainActivity) getActivity()).setHardwareKeyHandler(this);
         }
-        if (padPreferences != null && !padPreferences.isWifiMode()) {
+        if (padPreferences != null && padPreferences.isBleMode()) {
+            if (bleHidService == null) {
+                bleHidService = BleHidService.getInstance(requireContext());
+                bleHidService.addListener(this);
+            }
+            bleHidService.start();
+            updateBleConnectionUI(bleHidService.getStatus(), bleHidService.getActiveHost());
+        } else if (padPreferences != null && !padPreferences.isWifiMode()) {
             if (hidService == null) {
                 try {
                     hidService = HIDService.getInstance(requireContext());
@@ -800,6 +862,9 @@ public class ControllerFragment extends Fragment implements HIDService.Connectio
         sprintHandler.removeCallbacksAndMessages(null);
         if (hidService != null) {
             hidService.removeConnectionListener(this);
+        }
+        if (bleHidService != null) {
+            bleHidService.removeListener(this);
         }
         if (gyroAimController != null) {
             gyroAimController.stop();

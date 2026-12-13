@@ -36,7 +36,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class ConfigurationFragment extends Fragment implements HIDService.ConnectionListener {
+public class ConfigurationFragment extends Fragment implements HIDService.ConnectionListener, BleHidService.BleConnectionListener {
 
     private static final String TAG = "ConfigurationFragment";
 
@@ -44,6 +44,7 @@ public class ConfigurationFragment extends Fragment implements HIDService.Connec
     private BluetoothAdapter bluetoothAdapter;
     private BluetoothDeviceAdapter deviceAdapter;
     private HIDService hidService;
+    private BleHidService bleHidService;
     private PadPreferences padPreferences;
 
     private final List<BluetoothDevice> discoveredDevices = new ArrayList<>();
@@ -67,8 +68,12 @@ public class ConfigurationFragment extends Fragment implements HIDService.Connec
                     }
                 }
                 if (allGranted) {
-                    ensureHidServiceReady();
-                    startBluetoothDiscovery();
+                    if (padPreferences != null && padPreferences.isBleMode()) {
+                        ensureBleServiceReady();
+                    } else {
+                        ensureHidServiceReady();
+                        startBluetoothDiscovery();
+                    }
                 } else {
                     Toast.makeText(requireContext(), R.string.toast_permission_required, Toast.LENGTH_SHORT).show();
                 }
@@ -134,13 +139,15 @@ public class ConfigurationFragment extends Fragment implements HIDService.Connec
         bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
         padPreferences = new PadPreferences(requireContext());
 
-        // 1. Initialisation sécurisée du service HID
+        // 1. Initialisation sécurisée des services HID / BLE HID
         try {
             hidService = HIDService.getInstance(requireContext());
             hidService.addConnectionListener(this);
         } catch (HIDService.BluetoothUnavailableException e) {
             Log.w(TAG, "Bluetooth non disponible au démarrage de la configuration", e);
         }
+        bleHidService = BleHidService.getInstance(requireContext());
+        bleHidService.addListener(this);
 
         // 2. Bouton Retour
         binding.btnBack.setOnClickListener(v -> {
@@ -380,17 +387,99 @@ public class ConfigurationFragment extends Fragment implements HIDService.Connec
         binding.layoutGyroSensitivity.setVisibility(enabled ? View.VISIBLE : View.GONE);
     }
 
+    private void ensureBleServiceReady() {
+        if (bleHidService == null) {
+            bleHidService = BleHidService.getInstance(requireContext());
+            bleHidService.addListener(this);
+        }
+        if (!BleHidService.hasBlePermissions(requireContext())) {
+            checkAndRequestPermissions();
+            return;
+        }
+        bleHidService.start();
+        updateBleStatusUI(bleHidService.getStatus(), bleHidService.getActiveHost());
+    }
+
+    private void updateBleStatusUI(BleHidService.BleStatus status, BluetoothDevice device) {
+        if (binding == null || !isAdded()) return;
+        switch (status) {
+            case CONNECTED: {
+                String name = "HOST";
+                if (device != null && HIDService.hasBluetoothConnectPermission(requireContext()) && device.getName() != null) {
+                    name = device.getName();
+                }
+                binding.tvBleStatus.setText(getString(R.string.config_ble_status_connected, name));
+                binding.tvBleStatus.setTextColor(getResources().getColor(R.color.pad_accent_green, null));
+                break;
+            }
+            case ADVERTISING:
+            case STARTING:
+                binding.tvBleStatus.setText(R.string.config_ble_status_advertising);
+                binding.tvBleStatus.setTextColor(getResources().getColor(R.color.pad_accent_cyan, null));
+                break;
+            case UNSUPPORTED:
+            case ERROR:
+                binding.tvBleStatus.setText(R.string.config_ble_status_unsupported);
+                binding.tvBleStatus.setTextColor(getResources().getColor(R.color.pad_accent_red, null));
+                break;
+            case BLUETOOTH_OFF:
+                binding.tvBleStatus.setText(R.string.config_ble_status_off);
+                binding.tvBleStatus.setTextColor(getResources().getColor(R.color.pad_accent_yellow, null));
+                break;
+            default:
+                binding.tvBleStatus.setText(R.string.config_ble_status_stopped);
+                binding.tvBleStatus.setTextColor(getResources().getColor(R.color.pad_text_muted, null));
+                break;
+        }
+    }
+
+    @Override
+    public void onBleStatusChanged(BleHidService.BleStatus status, BluetoothDevice device) {
+        if (binding == null || !isAdded()) return;
+        updateBleStatusUI(status, device);
+        updateBluetoothStatus();
+    }
+
     private void setupConnectionModeUI() {
         boolean isWifi = padPreferences.isWifiMode();
+        boolean isBle = padPreferences.isBleMode();
         binding.rbModeWifi.setChecked(isWifi);
-        binding.rbModeBluetooth.setChecked(!isWifi);
+        binding.rbModeBle.setChecked(isBle);
+        binding.rbModeBluetooth.setChecked(!isWifi && !isBle);
         binding.layoutWifiConfig.setVisibility(isWifi ? View.VISIBLE : View.GONE);
+        binding.layoutBleConfig.setVisibility(isBle ? View.VISIBLE : View.GONE);
+
+        if (isBle) {
+            ensureBleServiceReady();
+        }
 
         binding.rgConnectionMode.setOnCheckedChangeListener((group, checkedId) -> {
-            boolean wifiSelected = (checkedId == R.id.rb_mode_wifi);
-            padPreferences.setConnectionMode(wifiSelected ? PadPreferences.MODE_WIFI : PadPreferences.MODE_BLUETOOTH);
-            binding.layoutWifiConfig.setVisibility(wifiSelected ? View.VISIBLE : View.GONE);
+            if (checkedId == R.id.rb_mode_wifi) {
+                padPreferences.setConnectionMode(PadPreferences.MODE_WIFI);
+                binding.layoutWifiConfig.setVisibility(View.VISIBLE);
+                binding.layoutBleConfig.setVisibility(View.GONE);
+                if (bleHidService != null) bleHidService.stop();
+            } else if (checkedId == R.id.rb_mode_ble) {
+                padPreferences.setConnectionMode(PadPreferences.MODE_BLE);
+                binding.layoutWifiConfig.setVisibility(View.GONE);
+                binding.layoutBleConfig.setVisibility(View.VISIBLE);
+                ensureBleServiceReady();
+            } else {
+                padPreferences.setConnectionMode(PadPreferences.MODE_BLUETOOTH);
+                binding.layoutWifiConfig.setVisibility(View.GONE);
+                binding.layoutBleConfig.setVisibility(View.GONE);
+                if (bleHidService != null) bleHidService.stop();
+                ensureHidServiceReady();
+            }
             updateBluetoothStatus();
+        });
+
+        binding.btnRestartBle.setOnClickListener(v -> {
+            v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            if (bleHidService != null) {
+                bleHidService.stop();
+            }
+            ensureBleServiceReady();
         });
 
         binding.etWifiHost.setText(padPreferences.getWifiHost());
@@ -502,12 +591,27 @@ public class ConfigurationFragment extends Fragment implements HIDService.Connec
         if (binding == null) return;
 
         boolean isWifiMode = (padPreferences != null && padPreferences.isWifiMode());
+        boolean isBleMode = (padPreferences != null && padPreferences.isBleMode());
         if (isWifiMode) {
             binding.tvHeaderBtState.setText(R.string.config_state_wifi);
             binding.dotBtIndicator.setBackgroundTintList(
                     ColorStateList.valueOf(getResources().getColor(R.color.pad_accent_green, null))
             );
+        } else if (isBleMode && bleHidService != null) {
+            updateBleStatusUI(bleHidService.getStatus(), bleHidService.getActiveHost());
+            if (bleHidService.isConnected()) {
+                binding.tvHeaderBtState.setText(R.string.config_state_connected);
+                binding.dotBtIndicator.setBackgroundTintList(
+                        ColorStateList.valueOf(getResources().getColor(R.color.pad_accent_green, null))
+                );
+            } else {
+                binding.tvHeaderBtState.setText(R.string.config_state_ble);
+                binding.dotBtIndicator.setBackgroundTintList(
+                        ColorStateList.valueOf(getResources().getColor(R.color.pad_accent_cyan, null))
+                );
+            }
         }
+        isWifiMode = isWifiMode || isBleMode;
 
         if (bluetoothAdapter == null) {
             binding.tvBluetoothStatus.setText(R.string.config_state_unsupported);
@@ -622,6 +726,10 @@ public class ConfigurationFragment extends Fragment implements HIDService.Connec
             if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.BLUETOOTH_SCAN)
                     != PackageManager.PERMISSION_GRANTED) {
                 neededPermissions.add(Manifest.permission.BLUETOOTH_SCAN);
+            }
+            if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.BLUETOOTH_ADVERTISE)
+                    != PackageManager.PERMISSION_GRANTED) {
+                neededPermissions.add(Manifest.permission.BLUETOOTH_ADVERTISE);
             }
         } else {
             // Android 9, 10, 11 requièrent la localisation pour la découverte Bluetooth
@@ -772,6 +880,9 @@ public class ConfigurationFragment extends Fragment implements HIDService.Connec
         unregisterDiscoveryReceiver();
         if (hidService != null) {
             hidService.removeConnectionListener(this);
+        }
+        if (bleHidService != null) {
+            bleHidService.removeListener(this);
         }
         binding = null;
     }

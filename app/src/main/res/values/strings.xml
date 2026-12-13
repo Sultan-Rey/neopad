@@ -35,6 +35,9 @@
     <string name="controller_status_connected">CONNECTED: %s</string>
     <string name="controller_status_waiting">NEOPAD • WAITING FOR HOST</string>
     <string name="controller_status_wifi">NEOPAD WI-FI • CONNECTED (%s)</string>
+    <string name="controller_status_ble_advertising">NEOPAD BLE • READY TO PAIR</string>
+    <string name="controller_status_ble_connected">BLE CONNECTED: %s</string>
+    <string name="controller_status_ble_unsupported">BLE HID UNSUPPORTED</string>
     <string name="controller_status_bt_off">BLUETOOTH INACTIVE</string>
     <string name="controller_status_hid_unsupported">BLUETOOTH HID UNSUPPORTED</string>
     <string name="controller_mode_stick">MODE: STICK 🕹️</string>
@@ -52,8 +55,19 @@
     <string name="config_title">CONFIGURATION &amp; DEVICES</string>
     <string name="config_subtitle">BLUETOOTH PAIRING &amp; ADVANCED SETTINGS</string>
     <string name="config_mode_title">TRANSMISSION MODE</string>
-    <string name="config_mode_bt">🔵 Bluetooth HID</string>
-    <string name="config_mode_wifi">🟢 Wi-Fi UDP (Fire OS)</string>
+    <string name="config_mode_bt">🔵 BT Classic</string>
+    <string name="config_mode_ble">⚡ BLE HID</string>
+    <string name="config_mode_wifi">🟢 Wi-Fi UDP</string>
+    <string name="config_ble_info">BLE HOGP mode (Windows 10/11, macOS, Linux, Android TV, iPadOS). Open Bluetooth settings on your host device and pair with this device.</string>
+    <string name="config_ble_status_advertising">BLE HID active — visible to host devices</string>
+    <string name="config_ble_status_connected">BLE HID connected to %s</string>
+    <string name="config_ble_status_unsupported">BLE advertising not supported on this device</string>
+    <string name="config_ble_status_off">Enable Bluetooth to start BLE HID</string>
+    <string name="config_ble_status_stopped">BLE HID stopped</string>
+    <string name="config_ble_btn_restart">RESTART BLE ADVERTISING</string>
+    <string name="config_state_ble">BLE HID</string>
+    <string name="menu_status_ble_ready">BLE HID READY</string>
+    <string name="menu_footer_ble_active">BLE HID mode active — pair from host Bluetooth settings</string>
 
     <!-- Wi-Fi Settings -->
     <string name="config_wifi_btn_discover">🔍 AUTO-DETECT MY PC</string>

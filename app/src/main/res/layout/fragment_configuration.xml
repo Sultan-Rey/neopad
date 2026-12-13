@@ -139,9 +139,19 @@
                             android:layout_weight="1"
                             android:text="@string/config_mode_bt"
                             android:textColor="@color/pad_text_primary"
-                            android:textSize="12sp"
+                            android:textSize="11sp"
                             android:fontFamily="sans-serif-bold"
                             android:checked="true" />
+
+                        <RadioButton
+                            android:id="@+id/rb_mode_ble"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/config_mode_ble"
+                            android:textColor="@color/pad_text_primary"
+                            android:textSize="11sp"
+                            android:fontFamily="sans-serif-bold" />
 
                         <RadioButton
                             android:id="@+id/rb_mode_wifi"
@@ -150,7 +160,7 @@
                             android:layout_weight="1"
                             android:text="@string/config_mode_wifi"
                             android:textColor="@color/pad_text_primary"
-                            android:textSize="12sp"
+                            android:textSize="11sp"
                             android:fontFamily="sans-serif-bold" />
                     </RadioGroup>
 
@@ -226,6 +236,45 @@
                             android:textColor="@color/pad_text_muted"
                             android:textSize="10sp"
                             android:layout_marginTop="6dp" />
+                    </LinearLayout>
+
+                    <!-- Configuration BLE HID (visible en mode BLE HID) -->
+                    <LinearLayout
+                        android:id="@+id/layout_ble_config"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_marginTop="12dp"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/tv_ble_status"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/config_ble_status_stopped"
+                            android:textColor="@color/pad_accent_cyan"
+                            android:textSize="11sp"
+                            android:fontFamily="sans-serif-bold"
+                            android:layout_marginBottom="6dp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/config_ble_info"
+                            android:textColor="@color/pad_text_secondary"
+                            android:textSize="10sp"
+                            android:layout_marginBottom="10dp" />
+
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/btn_restart_ble"
+                            android:layout_width="match_parent"
+                            android:layout_height="38dp"
+                            android:text="@string/config_ble_btn_restart"
+                            android:textColor="@color/pad_bg_dark"
+                            android:textSize="10sp"
+                            android:fontFamily="sans-serif-bold"
+                            android:background="@drawable/bg_pill_btn"
+                            android:backgroundTint="@color/pad_accent_cyan" />
                     </LinearLayout>
 
                 </LinearLayout>

@@ -53,4 +53,32 @@ public class HIDServiceMappingTest {
         assertEquals(8, HIDService.toHidHatSwitch(up | down));
         assertEquals(8, HIDService.toHidHatSwitch(left | right));
     }
+
+    @Test
+    public void testBleHidReportFormatAndTriggers() {
+        int buttons = (1 << 0) | (1 << 6) | (1 << 7) | (1 << 12); // A + L2 + R2 + DPAD_UP
+        byte[] report = BleHidService.buildBleReport(buttons, (byte) 100, (byte) -50, (byte) 25, (byte) -127);
+
+        assertEquals(9, report.length);
+        // Buttons bytes 0..1: A (bit 0), L2 (bit 8), R2 (bit 9)
+        int expectedBtns = (1 << 0) | (1 << 8) | (1 << 9);
+        assertEquals((byte) (expectedBtns & 0xFF), report[0]);
+        assertEquals((byte) ((expectedBtns >> 8) & 0xFF), report[1]);
+        // Hat switch byte 2: DPAD_UP = 0
+        assertEquals((byte) 0, report[2]);
+        // Axes X, Y, Rx, Ry
+        assertEquals((byte) 100, report[3]);
+        assertEquals((byte) -50, report[4]);
+        assertEquals((byte) 25, report[5]);
+        assertEquals((byte) -127, report[6]);
+        // Analog triggers Brake (L2) and Accelerator (R2)
+        assertEquals((byte) 0xFF, report[7]);
+        assertEquals((byte) 0xFF, report[8]);
+
+        // Neutral report has centered hat (8) and zeroed triggers
+        byte[] neutral = BleHidService.buildBleReport(0, (byte) 0, (byte) 0, (byte) 0, (byte) 0);
+        assertEquals((byte) 8, neutral[2]);
+        assertEquals((byte) 0, neutral[7]);
+        assertEquals((byte) 0, neutral[8]);
+    }
 }
