@@ -1,0 +1,98 @@
+name: Build NeoPad Companion
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        working-directory: server
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Build Windows executable
+        working-directory: server
+        run: |
+          pyinstaller --onefile --noconsole --name NeoPad-Companion-Windows --collect-all vgamepad neopad_companion.py
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NeoPad-Companion-Windows
+          path: server/dist/NeoPad-Companion-Windows.exe
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y linux-headers-generic
+
+      - name: Install Python dependencies
+        working-directory: server
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Build Linux executable
+        working-directory: server
+        run: |
+          pyinstaller --onefile --name NeoPad-Companion neopad_companion.py
+
+      - name: Package Linux archive (binary + udev rules)
+        working-directory: server
+        run: |
+          mkdir -p release-linux/linux
+          cp dist/NeoPad-Companion release-linux/
+          cp linux/99-neopad-uinput.rules linux/install_udev.sh release-linux/linux/
+          chmod +x release-linux/NeoPad-Companion release-linux/linux/install_udev.sh
+          cp README.md release-linux/
+          tar -czf NeoPad-Companion-Linux.tar.gz -C release-linux .
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NeoPad-Companion-Linux
+          path: server/NeoPad-Companion-Linux.tar.gz
+
+  release:
+    needs: [build-windows, build-linux]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            artifacts/NeoPad-Companion-Windows/NeoPad-Companion-Windows.exe
+            artifacts/NeoPad-Companion-Linux/NeoPad-Companion-Linux.tar.gz

@@ -14,8 +14,9 @@ import argparse
 import socket
 import struct
 import sys
+import threading
 import time
-from typing import Dict, Optional, Tuple
+from typing import Callable, Dict, Optional, Tuple
 
 DEFAULT_PORT = 8888
 DEFAULT_MAX_PLAYERS = 4
@@ -256,8 +257,8 @@ def create_virtual_gamepad(player_index: int, mode: str) -> Tuple[Optional[Virtu
             return LinuxXbox360Gamepad(player_index, profile=profile), None
         except Exception as e:
             return None, (
-                f"{e} — vérifiez `pip install evdev` et les droits sur /dev/uinput "
-                f"(ou lancez avec `sudo python3 neopad_server.py`)"
+                f"{e} — vérifiez `pip install evdev` et la règle udev /dev/uinput "
+                f"(ou lancez `sudo ./linux/install_udev.sh`)"
             )
 
     if sys.platform == "win32":
@@ -291,6 +292,189 @@ def get_local_ip() -> str:
         return "127.0.0.1"
 
 
+class NeoPadServer:
+    """Serveur UDP NeoPad réutilisable (mode CLI ou embarqué dans NeoPad Companion)."""
+
+    def __init__(
+        self,
+        port: int = DEFAULT_PORT,
+        max_players: int = DEFAULT_MAX_PLAYERS,
+        mode: str = "auto",
+        verbose: bool = True,
+        on_status_change: Optional[Callable[[], None]] = None,
+    ) -> None:
+        self.port = port
+        self.max_players = max_players
+        self.effective_mode = "xbox360" if mode == "auto" else mode
+        self.verbose = verbose
+        self.on_status_change = on_status_change
+
+        self.local_ip = get_local_ip()
+        self.players: Dict[str, PlayerSlot] = {}
+        self.backend_available = False
+        self.backend_error: Optional[str] = None
+
+        self._stop_event = threading.Event()
+        self._thread: Optional[threading.Thread] = None
+        self._sock: Optional[socket.socket] = None
+        self._preallocated_p1: Optional[VirtualGamepad] = None
+        self._lock = threading.Lock()
+
+    def get_connected_players(self) -> Dict[int, str]:
+        with self._lock:
+            return {slot.index: slot.ip for slot in self.players.values()}
+
+    def start(self, blocking: bool = False) -> None:
+        self._stop_event.clear()
+        self.local_ip = get_local_ip()
+
+        self._preallocated_p1, self.backend_error = create_virtual_gamepad(1, self.effective_mode)
+        self.backend_available = self._preallocated_p1 is not None
+
+        self._sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self._sock.settimeout(0.5)
+        self._sock.bind(("0.0.0.0", self.port))
+
+        if self.verbose:
+            print("=" * 68)
+            print("   🎮 NEOPAD WI-FI UDP SERVER (Xbox 360 Virtual Gamepad)")
+            print("=" * 68)
+            print(f"📡 Écoute UDP     : 0.0.0.0:{self.port}")
+            print(f"📲 IP à saisir    : {self.local_ip}")
+            print(f"🕹️  Profil         : {self.effective_mode} ({sys.platform}) | Max joueurs: {self.max_players}")
+            print("=" * 68)
+            if self.backend_available:
+                print("✅ Manette virtuelle Joueur 1 prête (Microsoft Xbox 360) !")
+            else:
+                print(f"ℹ️  [Manette virtuelle inactive] {self.backend_error}")
+
+        self._notify_status()
+
+        if blocking:
+            self._serve_loop()
+        else:
+            self._thread = threading.Thread(target=self._serve_loop, name="NeoPadUDP", daemon=True)
+            self._thread.start()
+
+    def stop(self) -> None:
+        self._stop_event.set()
+        if self._thread is not None and self._thread.is_alive():
+            self._thread.join(timeout=2.0)
+        self._cleanup()
+
+    def _notify_status(self) -> None:
+        if self.on_status_change is not None:
+            try:
+                self.on_status_change()
+            except Exception:
+                pass
+
+    def _cleanup(self) -> None:
+        if self._sock is not None:
+            try:
+                self._sock.close()
+            except Exception:
+                pass
+            self._sock = None
+        if self._preallocated_p1 is not None:
+            self._preallocated_p1.close()
+            self._preallocated_p1 = None
+        with self._lock:
+            for slot in self.players.values():
+                if slot.gamepad is not None:
+                    slot.gamepad.close()
+            self.players.clear()
+
+    def _serve_loop(self) -> None:
+        last_log_time = time.time()
+        total_packets = 0
+
+        try:
+            while not self._stop_event.is_set() and self._sock is not None:
+                try:
+                    data, addr = self._sock.recvfrom(1024)
+                except socket.timeout:
+                    continue
+                except OSError:
+                    break
+
+                client_ip = addr[0]
+
+                # 0. Auto-Découverte depuis NeoPad (Broadcast)
+                if data == b"NEOPAD_DISCOVER":
+                    reply = f"NEOPAD_SERVER_HERE:{socket.gethostname()}".encode()
+                    self._sock.sendto(reply, addr)
+                    if self.verbose:
+                        print(f"\n📡 Auto-découverte réussie pour {client_ip}")
+                    continue
+
+                # 1. PING de test depuis l'application
+                if data == b"NEOPAD_PING":
+                    self._sock.sendto(b"NEOPAD_PONG", addr)
+                    if self.verbose:
+                        print(f"\n🏓 Ping répondu à {client_ip}")
+                    continue
+
+                # 2. Paquets de jeu NeoPad (9 octets)
+                if len(data) >= 9 and data[:2] == MAGIC:
+                    new_player = False
+                    with self._lock:
+                        slot = self.players.get(client_ip)
+                        if slot is None:
+                            if len(self.players) >= self.max_players:
+                                continue
+                            player_idx = len(self.players) + 1
+                            if player_idx == 1 and self._preallocated_p1 is not None:
+                                pad = self._preallocated_p1
+                                self._preallocated_p1 = None
+                            elif self.backend_available:
+                                pad, err = create_virtual_gamepad(player_idx, self.effective_mode)
+                                if err and self.verbose:
+                                    print(f"\n⚠️  Impossible de créer la manette J{player_idx}: {err}")
+                            else:
+                                pad = None
+
+                            slot = PlayerSlot(player_idx, client_ip, pad)
+                            self.players[client_ip] = slot
+                            new_player = True
+
+                    if new_player:
+                        if self.verbose:
+                            print(f"\n🎮 Joueur {slot.index} connecté ({client_ip})")
+                        self._notify_status()
+
+                    slot.last_seen = time.time()
+                    slot.packet_count += 1
+
+                    buttons_mask = data[3] | (data[4] << 8)
+                    lx = struct.unpack("b", bytes([data[5]]))[0]
+                    ly = struct.unpack("b", bytes([data[6]]))[0]
+                    rx = struct.unpack("b", bytes([data[7]]))[0]
+                    ry = struct.unpack("b", bytes([data[8]]))[0]
+
+                    if slot.gamepad is not None:
+                        slot.gamepad.update(buttons_mask, lx, ly, rx, ry)
+
+                    if self.verbose:
+                        total_packets += 1
+                        now = time.time()
+                        if now - last_log_time >= 0.5:
+                            fps = int(total_packets / (now - last_log_time))
+                            total_packets = 0
+                            last_log_time = now
+                            active_btns = [name for name, mask in BTN_NAMES if (buttons_mask & mask) != 0]
+                            btn_str = "+".join(active_btns) if active_btns else "---"
+                            print(
+                                f"\r⚡ [J{slot.index} {client_ip}] G:({lx:+04d},{ly:+04d}) D:({rx:+04d},{ry:+04d}) "
+                                f"| Touches: {btn_str:<16} | {fps} Hz | Joueurs: {len(self.players)}",
+                                end="",
+                                flush=True,
+                            )
+        finally:
+            self._cleanup()
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="NeoPad Wi-Fi UDP Server — Manette virtuelle Xbox 360 (Linux & Windows)"
@@ -313,110 +497,13 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    local_ip = get_local_ip()
-    effective_mode = "xbox360" if args.mode == "auto" else args.mode
-
-    print("=" * 68)
-    print("   🎮 NEOPAD WI-FI UDP SERVER (Xbox 360 Virtual Gamepad)")
-    print("=" * 68)
-    print(f"📡 Écoute UDP     : 0.0.0.0:{args.port}")
-    print(f"📲 IP à saisir    : {local_ip}")
-    print(f"🕹️  Profil         : {effective_mode} ({sys.platform}) | Max joueurs: {args.max_players}")
-    print("=" * 68)
-
-    # Pré-crée le Joueur 1 au démarrage pour que les jeux déjà ouverts détectent immédiatement la manette
-    players: Dict[str, PlayerSlot] = {}
-    preallocated_p1, init_err = create_virtual_gamepad(1, effective_mode)
-    backend_available = preallocated_p1 is not None
-
-    if backend_available:
-        print("✅ Manette virtuelle Joueur 1 prête (Microsoft Xbox 360) !")
-    else:
-        print(f"ℹ️  [Manette virtuelle inactive] {init_err}")
-
-    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    sock.bind(("0.0.0.0", args.port))
-
-    last_log_time = time.time()
-    total_packets = 0
-
+    server = NeoPadServer(port=args.port, max_players=args.max_players, mode=args.mode, verbose=True)
     try:
-        while True:
-            data, addr = sock.recvfrom(1024)
-            client_ip = addr[0]
-
-            # 0. Auto-Découverte depuis NeoPad (Broadcast)
-            if data == b"NEOPAD_DISCOVER":
-                reply = f"NEOPAD_SERVER_HERE:{socket.gethostname()}".encode()
-                sock.sendto(reply, addr)
-                print(f"\n📡 Auto-découverte réussie pour {client_ip}")
-                continue
-
-            # 1. PING de test depuis l'application
-            if data == b"NEOPAD_PING":
-                sock.sendto(b"NEOPAD_PONG", addr)
-                print(f"\n🏓 Ping répondu à {client_ip}")
-                continue
-
-            # 2. Paquets de jeu NeoPad (9 octets)
-            if len(data) >= 9 and data[:2] == MAGIC:
-                slot = players.get(client_ip)
-                if slot is None:
-                    if len(players) >= args.max_players:
-                        continue
-                    player_idx = len(players) + 1
-                    if player_idx == 1 and preallocated_p1 is not None:
-                        pad = preallocated_p1
-                        preallocated_p1 = None
-                    elif backend_available:
-                        pad, err = create_virtual_gamepad(player_idx, effective_mode)
-                        if err:
-                            print(f"\n⚠️  Impossible de créer la manette J{player_idx}: {err}")
-                    else:
-                        pad = None
-
-                    slot = PlayerSlot(player_idx, client_ip, pad)
-                    players[client_ip] = slot
-                    print(f"\n🎮 Joueur {player_idx} connecté ({client_ip})")
-
-                slot.last_seen = time.time()
-                slot.packet_count += 1
-
-                buttons_mask = data[3] | (data[4] << 8)
-                lx = struct.unpack("b", bytes([data[5]]))[0]
-                ly = struct.unpack("b", bytes([data[6]]))[0]
-                rx = struct.unpack("b", bytes([data[7]]))[0]
-                ry = struct.unpack("b", bytes([data[8]]))[0]
-
-                if slot.gamepad is not None:
-                    slot.gamepad.update(buttons_mask, lx, ly, rx, ry)
-
-                total_packets += 1
-                now = time.time()
-                if now - last_log_time >= 0.5:
-                    fps = int(total_packets / (now - last_log_time))
-                    total_packets = 0
-                    last_log_time = now
-                    active_btns = [name for name, mask in BTN_NAMES if (buttons_mask & mask) != 0]
-                    btn_str = "+".join(active_btns) if active_btns else "---"
-                    print(
-                        f"\r⚡ [J{slot.index} {client_ip}] G:({lx:+04d},{ly:+04d}) D:({rx:+04d},{ry:+04d}) "
-                        f"| Touches: {btn_str:<16} | {fps} Hz | Joueurs: {len(players)}",
-                        end="",
-                        flush=True,
-                    )
-    finally:
-        sock.close()
-        if preallocated_p1 is not None:
-            preallocated_p1.close()
-        for slot in players.values():
-            if slot.gamepad is not None:
-                slot.gamepad.close()
+        server.start(blocking=True)
+    except KeyboardInterrupt:
+        print("\nArrêt du serveur NeoPad.")
+        server.stop()
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    except KeyboardInterrupt:
-        print("\nArrêt du serveur NeoPad.")
+    main()

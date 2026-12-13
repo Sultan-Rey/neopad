@@ -1,0 +1,2 @@
+# Autorise les utilisateurs locaux (session active / groupe input) à créer des manettes virtuelles via /dev/uinput sans sudo
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"
